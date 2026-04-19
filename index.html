@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K — Research Portfolio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;1,300;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+  --ink:    #0f0f0e;
+  --ink2:   #4a4845;
+  --ink3:   #9a9690;
+  --bg:     #f7f5f2;
+  --bg2:    #ffffff;
+  --line:   #e2dfd9;
+  --line2:  #ccc9c3;
+  --accent: #1a3a5c;
+  --gold:   #b8914a;
+  --teal:   #1d7a5f;
+  --red:    #9b2c2c;
+  --fs: 'DM Sans', system-ui, sans-serif;
+  --fd: 'Fraunces', Georgia, serif;
+  --fm: 'DM Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--fs);
+  font-size: 14px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade { opacity: 0; animation: fadeUp 0.55s ease forwards; }
+.fade-1 { animation-delay: 0.05s; }
+.fade-2 { animation-delay: 0.15s; }
+.fade-3 { animation-delay: 0.25s; }
+.fade-4 { animation-delay: 0.35s; }
+.fade-5 { animation-delay: 0.45s; }
+
+/* ── LAYOUT ── */
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 2rem; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(247,245,242,0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  height: 52px;
+  display: flex; align-items: center;
+}
+.nav-inner {
+  max-width: 900px; margin: 0 auto; padding: 0 2rem;
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-name {
+  font-family: var(--fd);
+  font-size: 15px;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.nav-links { display: flex; gap: 6px; }
+.nav-link {
+  font-size: 11px;
+  font-family: var(--fm);
+  color: var(--ink3);
+  padding: 4px 11px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.15s, background 0.15s;
+}
+.nav-link:hover { color: var(--ink); background: var(--line); }
+
+/* ── HERO ── */
+.hero {
+  padding: 7rem 0 4rem;
+  border-bottom: 1px solid var(--line);
+}
+.hero-tag {
+  font-size: 10px;
+  font-family: var(--fm);
+  color: var(--ink3);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-tag::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 1px;
+  background: var(--ink3);
+}
+.hero-h {
+  font-family: var(--fd);
+  font-size: clamp(32px, 6vw, 52px);
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--ink);
+  margin-bottom: 1.25rem;
+  max-width: 680px;
+}
+.hero-h em {
+  font-style: italic;
+  color: var(--accent);
+}
+.hero-sub {
+  font-size: 14px;
+  color: var(--ink2);
+  max-width: 560px;
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+}
+.hero-meta {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+.hero-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hero-meta-label {
+  font-size: 9px;
+  font-family: var(--fm);
+  color: var(--ink3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.hero-meta-val {
+  font-size: 12px;
+  color: var(--ink2);
+  font-family: var(--fm);
+}
+.hero-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.badge {
+  font-size: 10px;
+  font-family: var(--fm);
+  padding: 4px 12px;
+  border-radius: 3px;
+  border: 1px solid;
+}
+.badge-accent { border-color: var(--accent); color: var(--accent); background: rgba(26,58,92,0.05); }
+.badge-teal   { border-color: var(--teal);   color: var(--teal);   background: rgba(29,122,95,0.05); }
+.badge-gold   { border-color: var(--gold);   color: var(--gold);   background: rgba(184,145,74,0.05); }
+.badge-ink    { border-color: var(--line2);  color: var(--ink2);   background: transparent; }
+
+/* ── SECTION ── */
+.section { padding: 3.5rem 0; border-bottom: 1px solid var(--line); }
+.section:last-child { border-bottom: none; }
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 2rem;
+}
+.sec-num {
+  font-size: 10px;
+  font-family: var(--fm);
+  color: var(--ink3);
+}
+.sec-title {
+  font-family: var(--fd);
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* ── SKILLS GRID ── */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.skill-cell {
+  background: var(--bg2);
+  padding: 1.25rem 1.5rem;
+}
+.skill-label {
+  font-size: 9px;
+  font-family: var(--fm);
+  color: var(--ink3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.75rem;
+}
+.skill-items {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.skill-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.skill-name {
+  font-size: 12px;
+  color: var(--ink2);
+  font-family: var(--fm);
+}
+.skill-bar-track {
+  flex: 1;
+  height: 3px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.skill-level {
+  font-size: 9px;
+  font-family: var(--fm);
+  color: var(--ink3);
+  margin-left: 4px;
+}
+
+
+/* ── PROJECT CARDS ── */
+.projects { display: flex; flex-direction: column; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.project-card {
+  background: var(--bg2);
+  padding: 1.75rem 2rem;
+  transition: background 0.15s;
+  position: relative;
+}
+.project-card:hover { background: #faf9f7; }
+.project-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.project-left { flex: 1; }
+.project-type {
+  font-size: 9px;
+  font-family: var(--fm);
+  color: var(--ink3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+.project-title {
+  font-family: var(--fd);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+.project-methods {
+  font-size: 10px;
+  font-family: var(--fm);
+  color: var(--ink3);
+  margin-bottom: 1rem;
+}
+.project-desc {
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.75;
+  margin-bottom: 1.25rem;
+  max-width: 620px;
+}
+.project-findings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+.finding {
+  background: var(--bg);
+  border-radius: 5px;
+  padding: 0.75rem 1rem;
+}
+.finding-n {
+  font-size: 18px;
+  font-weight: 300;
+  font-family: var(--fm);
+  line-height: 1;
+  margin-bottom: 3px;
+}
+.finding-label {
+  font-size: 10px;
+  color: var(--ink3);
+  line-height: 1.4;
+}
+.project-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.proj-tag {
+  font-size: 9px;
+  font-family: var(--fm);
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--ink3);
+  border: 1px solid var(--line);
+}
+.proj-link {
+  font-size: 10px;
+  font-family: var(--fm);
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(26,58,92,0.3);
+  padding-bottom: 1px;
+  margin-left: auto;
+  transition: border-color 0.15s;
+}
+.proj-link:hover { border-color: var(--accent); }
+.proj-link-pending {
+  font-size: 10px;
+  font-family: var(--fm);
+  color: var(--ink3);
+  margin-left: auto;
+  font-style: italic;
+}
+
+/* ── DASHBOARD CARDS ── */
+.dashboards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dash-card {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1.5rem;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.dash-card:hover { border-color: var(--accent); }
+.dash-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.dash-card.blue::before  { background: #2563eb; }
+.dash-card.green::before { background: var(--teal); }
+.dash-tag {
+  font-size: 9px;
+  font-family: var(--fm);
+  color: var(--ink3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+}
+.dash-title {
+  font-family: var(--fd);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.dash-desc {
+  font-size: 12px;
+  color: var(--ink2);
+  line-height: 1.65;
+  margin-bottom: 1.25rem;
+}
+.dash-stats {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.dash-stat-n {
+  font-size: 16px;
+  font-weight: 300;
+  font-family: var(--fm);
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 2px;
+}
+.dash-stat-l {
+  font-size: 9px;
+  font-family: var(--fm);
+  color: var(--ink3);
+}
+.dash-cta {
+  font-size: 10px;
+  font-family: var(--fm);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.dash-cta::after { content: '→'; }
+
+/* ── SECTION FILTER ── */
+.filter-bar {
+  display: flex;
+  gap: 6px;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.filter-btn {
+  font-size: 11px;
+  font-family: var(--fm);
+  padding: 5px 15px;
+  border-radius: 4px;
+  border: 1px solid var(--line2);
+  background: transparent;
+  color: var(--ink3);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-btn:hover { color: var(--ink); border-color: var(--ink2); }
+.filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.section { transition: opacity 0.2s ease; }
+.section.hidden { display: none; }
+
+.edu-row {
+  display: flex;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.edu-cell {
+  background: var(--bg2);
+  flex: 1;
+  padding: 1.25rem 1.5rem;
+}
+.edu-school {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.edu-degree {
+  font-size: 12px;
+  color: var(--ink2);
+  margin-bottom: 6px;
+}
+.edu-note {
+  font-size: 10px;
+  font-family: var(--fm);
+  color: var(--ink3);
+}
+
+/* ── CONTACT ── */
+.contact-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+.contact-item {
+  font-size: 11px;
+  font-family: var(--fm);
+  color: var(--ink2);
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 6px 14px;
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s;
+}
+.contact-item:hover { border-color: var(--line2); color: var(--ink); }
+
+footer {
+  padding: 2.5rem 0;
+  font-size: 10px;
+  font-family: var(--fm);
+  color: var(--ink3);
+  text-align: center;
+  line-height: 1.8;
+}
+
+@media (max-width: 640px) {
+  .skills-grid { grid-template-columns: 1fr; }
+  .dashboards { grid-template-columns: 1fr; }
+  .edu-row { flex-direction: column; }
+  .project-findings { grid-template-columns: 1fr 1fr; }
+  .nav-links { display: none; }
+  .hero { padding: 5rem 0 3rem; }
+  .wrap { padding: 0 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-name">K. — Research Portfolio</div>
+    <div class="nav-links">
+      <a class="nav-link" href="#filter-bar">Skills</a>
+      <a class="nav-link" href="#filter-bar">Research</a>
+      <a class="nav-link" href="#filter-bar">Dashboards</a>
+      <a class="nav-link" href="#filter-bar">Education</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag fade fade-1">Finance · Data · Research</div>
+  <h1 class="hero-h fade fade-2">Empirical research<br>at the intersection of<br><em>finance, data, and policy.</em></h1>
+  <p class="hero-sub fade fade-3">Second-year student in International Finance-Banking and English Linguistics, with published IEEE research, ongoing empirical finance projects, and hands-on experience turning raw microdata into research-grade insights.</p>
+  <div class="hero-meta fade fade-4">
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Status</span>
+      <span class="hero-meta-val">Undergraduate · Year 2</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Publications</span>
+      <span class="hero-meta-val">2 (1 IEEE, 1 pending DOI)</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">English</span>
+      <span class="hero-meta-val">IELTS 8.0</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Languages</span>
+      <span class="hero-meta-val">Vietnamese · English</span>
+    </div>
+  </div>
+  <div class="hero-badges fade fade-5">
+    <span class="badge badge-accent">Econometrics</span>
+    <span class="badge badge-teal">NLP / RAG</span>
+    <span class="badge badge-gold">ESG &amp; Climate Finance</span>
+    <span class="badge badge-ink">Python · Stata · R</span>
+    <span class="badge badge-ink">VHLSS · PCI · HOSE data</span>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar" id="filter-bar">
+  <button class="filter-btn active" onclick="filterSections('all', this)">All sections</button>
+  <button class="filter-btn" onclick="filterSections('skills', this)">Skills</button>
+  <button class="filter-btn" onclick="filterSections('research', this)">Research</button>
+  <button class="filter-btn" onclick="filterSections('dashboards', this)">Data projects</button>
+  <button class="filter-btn" onclick="filterSections('education', this)">Education</button>
+</div>
+
+<!-- SKILLS -->
+<div class="section" id="skills">
+  <div class="sec-head">
+    <span class="sec-num">01</span>
+    <span class="sec-title">Skills</span>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-cell">
+      <div class="skill-label">Quantitative methods</div>
+      <div class="skill-items">
+        <div class="skill-item"><span class="skill-name">Panel econometrics</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:90%"></div></div></div>
+        <div class="skill-item"><span class="skill-name">VAR / VECM</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:85%"></div></div></div>
+        <div class="skill-item"><span class="skill-name">PLS-SEM</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:80%"></div></div></div>
+        <div class="skill-item"><span class="skill-name">Wild Cluster Bootstrap</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:75%"></div></div></div>
+        <div class="skill-item"><span class="skill-name">Propensity score matching</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:72%"></div></div></div>
+      </div>
+    </div>
+    <div class="skill-cell">
+      <div class="skill-label">Programming &amp; tools</div>
+      <div class="skill-items">
+        <div class="skill-item"><span class="skill-name">Stata <span class="skill-level">Intermediate</span></span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:65%;background:var(--teal)"></div></div></div>
+        <div class="skill-item"><span class="skill-name">R <span class="skill-level">Intermediate</span></span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:60%;background:var(--teal)"></div></div></div>
+        <div class="skill-item"><span class="skill-name">Python <span class="skill-level">Basic</span></span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:40%;background:var(--teal)"></div></div></div>
+        <div class="skill-item"><span class="skill-name">Excel <span class="skill-level">Advanced</span></span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:90%;background:var(--teal)"></div></div></div>
+        <div class="skill-item"><span class="skill-name">Data visualization <span class="skill-level">Intermediate</span></span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:62%;background:var(--teal)"></div></div></div>
+      </div>
+    </div>
+    <div class="skill-cell">
+      <div class="skill-label">Research domains</div>
+      <div class="skill-items">
+        <div class="skill-item"><span class="skill-name">ESG &amp; climate finance</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:88%;background:var(--gold)"></div></div></div>
+        <div class="skill-item"><span class="skill-name">Corporate governance</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:82%;background:var(--gold)"></div></div></div>
+        <div class="skill-item"><span class="skill-name">Macroeconomics / FDI</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:80%;background:var(--gold)"></div></div></div>
+        <div class="skill-item"><span class="skill-name">NLP for finance</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:76%;background:var(--gold)"></div></div></div>
+        <div class="skill-item"><span class="skill-name">Vietnam micro/panel data</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:90%;background:var(--gold)"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESEARCH -->
+<div class="section" id="research">
+  <div class="sec-head">
+    <span class="sec-num">02</span>
+    <span class="sec-title">Research</span>
+  </div>
+  <div class="projects">
+
+    <!-- Paper 1: IEEE -->
+    <div class="project-card">
+      <div class="project-top">
+        <div class="project-left">
+          <div class="project-type">Published · IEEE BigData 2025</div>
+          <div class="project-title">Temporal-Aware RAG for Multilingual ESG Document Retrieval</div>
+          <div class="project-methods">BM25 + Dense retrieval · Temporal decay reranking · Hybrid scoring · Vietnamese / English / Chinese corpora</div>
+        </div>
+      </div>
+      <p class="project-desc">Developed a Retrieval-Augmented Generation framework that integrates temporal signals into ESG document retrieval across three languages. Processed 117 ESG reports (2012–2024) and 200 GRI-standard queries. Introduced year-based reranking and hybrid scoring to capture time-sensitive ESG disclosures — a critical gap in standard RAG systems applied to low-resource Vietnamese financial text.</p>
+      <div class="project-findings">
+        <div class="finding">
+          <div class="finding-n" style="color:var(--accent)">+24.8%</div>
+          <div class="finding-label">Improvement in temporal retrieval accuracy (62.5% to 78.0%, p &lt; 0.0001)</div>
+        </div>
+        <div class="finding">
+          <div class="finding-n" style="color:var(--teal)">+57.1%</div>
+          <div class="finding-label">Gain on trend queries — highest improvement category</div>
+        </div>
+        <div class="finding">
+          <div class="finding-n" style="color:var(--gold)">3 langs</div>
+          <div class="finding-label">Vietnamese, English, Chinese · 40,814 documents in trilingual benchmark</div>
+        </div>
+      </div>
+      <div class="project-footer">
+        <span class="proj-tag">NLP</span>
+        <span class="proj-tag">RAG</span>
+        <span class="proj-tag">ESG</span>
+        <span class="proj-tag">Multilingual</span>
+        <span class="proj-tag">Python</span>
+        <a class="proj-link" href="https://doi.org/10.1109/BigData66926.2025.11402566" target="_blank">doi.org/10.1109/BigData66926.2025.11402566 →</a>
+      </div>
+    </div>
+
+    <!-- Paper 2: FDI -->
+    <div class="project-card">
+      <div class="project-top">
+        <div class="project-left">
+          <div class="project-type">Manuscript · DOI assigned, pending activation</div>
+          <div class="project-title">FDI Spillovers on Macroeconomic Stability and Vietnam's Semiconductor Value Chain</div>
+          <div class="project-methods">VAR · VECM · Quarterly panel data 2005–2025 · World Bank · Vietnam GSO</div>
+        </div>
+      </div>
+      <p class="project-desc">Empirical analysis of how inward FDI affects macroeconomic stability and sectoral integration in Vietnam's semiconductor supply chain. Applied VAR and VECM to 80 quarters of data spanning trade, GDP growth, inflation, and FDI flows. Identified long-run cointegration and bidirectional causality between FDI and trade — with policy implications for domestic absorptive capacity building.</p>
+      <div class="project-findings">
+        <div class="finding">
+          <div class="finding-n" style="color:var(--accent)">18.2%</div>
+          <div class="finding-label">Quarterly speed of adjustment toward long-run equilibrium (VECM)</div>
+        </div>
+        <div class="finding">
+          <div class="finding-n" style="color:var(--teal)">Bidirectional</div>
+          <div class="finding-label">Causality confirmed between FDI and trade via Granger tests</div>
+        </div>
+        <div class="finding">
+          <div class="finding-n" style="color:var(--gold)">2005–2025</div>
+          <div class="finding-label">80 quarters · World Bank + Vietnam GSO quarterly series</div>
+        </div>
+      </div>
+      <div class="project-footer">
+        <span class="proj-tag">VAR/VECM</span>
+        <span class="proj-tag">FDI</span>
+        <span class="proj-tag">Macroeconomics</span>
+        <span class="proj-tag">Vietnam</span>
+        <span class="proj-tag">Stata</span>
+        <span class="proj-link-pending">DOI pending — https://doi.org/10.38203/jiem.vi.072025.1312</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DASHBOARDS -->
+<div class="section" id="dashboards">
+  <div class="sec-head">
+    <span class="sec-num">03</span>
+    <span class="sec-title">Data projects</span>
+  </div>
+  <div class="dashboards">
+
+    <a class="dash-card blue" href="vhlss_dashboard_final.html" target="_blank">
+      <div class="dash-tag">Interactive dashboard · VHLSS 2024 · GSO microdata</div>
+      <div class="dash-title">Vietnam Digital Divide</div>
+      <div class="dash-desc">End-to-end data project built on raw VHLSS 2024 individual-level microdata (Thanhvien.dta). Covers internet access rates, device types, and usage purposes across 63 provinces. Includes a full data handling methodology section documenting variable recoding decisions and known limitations.</div>
+      <div class="dash-stats">
+        <div>
+          <div class="dash-stat-n">33,741</div>
+          <div class="dash-stat-l">Individuals in sample</div>
+        </div>
+        <div>
+          <div class="dash-stat-n">63</div>
+          <div class="dash-stat-l">Provinces mapped</div>
+        </div>
+        <div>
+          <div class="dash-stat-n">27</div>
+          <div class="dash-stat-l">Variables extracted</div>
+        </div>
+      </div>
+      <div class="dash-cta">Open dashboard</div>
+    </a>
+
+    <a class="dash-card green" href="information_shield_dashboard.html" target="_blank">
+      <div class="dash-tag">Research dashboard · Vietnam PCI 2016–2020 · N=3,494</div>
+      <div class="dash-title">The Information Shield</div>
+      <div class="dash-desc">Interactive visualization of an empirical paper on digital transparency and firm-level bribery resistance in Vietnam. Features a live marginal effects calculator, full regression results from Table 4, heterogeneity analysis by firm age and sector, and robustness checks — all built from the paper's actual coefficients.</div>
+      <div class="dash-stats">
+        <div>
+          <div class="dash-stat-n">3,494</div>
+          <div class="dash-stat-l">Firm-year observations</div>
+        </div>
+        <div>
+          <div class="dash-stat-n">22</div>
+          <div class="dash-stat-l">Provinces · 5 years</div>
+        </div>
+        <div>
+          <div class="dash-stat-n">WCB</div>
+          <div class="dash-stat-l">Wild Cluster Bootstrap · 9,999 reps</div>
+        </div>
+      </div>
+      <div class="dash-cta">Open dashboard</div>
+    </a>
+
+  </div>
+</div>
+
+<!-- EDUCATION -->
+<div class="section" id="education">
+  <div class="sec-head">
+    <span class="sec-num">04</span>
+    <span class="sec-title">Education</span>
+  </div>
+  <div class="edu-row">
+    <div class="edu-cell">
+      <div class="edu-school">Foreign Trade University — Ho Chi Minh City Campus</div>
+      <div class="edu-degree">Bachelor of International Finance-Banking</div>
+      <div class="edu-note">Year 2 · Expected graduation 2027</div>
+    </div>
+    <div class="edu-cell">
+      <div class="edu-school">Ho Chi Minh City University of Banking</div>
+      <div class="edu-degree">Concurrent Bachelor of English Linguistics</div>
+      <div class="edu-note">Dual degree · IELTS 8.0</div>
+    </div>
+  </div>
+  <div class="contact-row">
+    <a class="contact-item" href="https://doi.org/10.1109/BigData66926.2025.11402566" target="_blank">IEEE Publication</a>
+    <span class="contact-item">Ho Chi Minh City, Vietnam</span>
+    <span class="contact-item">Available for research assistantships</span>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<div class="wrap">
+<footer>
+  Built with HTML · CSS · Chart.js · Data: VHLSS 2024 GSO · Vietnam PCI VCCI/USAID<br>
+  Portfolio last updated April 2026
+</footer>
+</div>
+
+<script>
+function filterSections(id, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.section').forEach(sec => {
+    if (id === 'all' || sec.id === id) {
+      sec.classList.remove('hidden');
+    } else {
+      sec.classList.add('hidden');
+    }
+  });
+  document.getElementById('filter-bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>

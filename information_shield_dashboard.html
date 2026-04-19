@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Information Shield — Vietnam PCI Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --bg2: #161616;
+    --bg3: #1e1e1e;
+    --bg4: #252525;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0ede8;
+    --text2: #a09d97;
+    --text3: #6b6865;
+    --teal: #1dce96;
+    --teal-dim: rgba(29,206,150,0.12);
+    --coral: #ff6b47;
+    --coral-dim: rgba(255,107,71,0.12);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.1);
+    --purple: #9b8bff;
+    --purple-dim: rgba(155,139,255,0.12);
+    --blue: #4b9fff;
+    --blue-dim: rgba(75,159,255,0.1);
+    --font-display: 'Georgia', serif;
+    --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 1.6; }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(15,15,15,0.92); backdrop-filter: blur(12px); border-bottom: 0.5px solid var(--border); padding: 0 2rem; display: flex; align-items: center; gap: 2rem; height: 52px; }
+  .nav-brand { font-family: var(--font-display); font-size: 15px; color: var(--text); white-space: nowrap; }
+  .nav-brand span { color: var(--teal); }
+  .nav-links { display: flex; gap: 0; }
+  .nav-link { font-size: 12px; color: var(--text3); padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: color 0.2s, background 0.2s; white-space: nowrap; }
+  .nav-link:hover, .nav-link.active { color: var(--text); background: var(--bg3); }
+  .nav-badge { margin-left: auto; font-size: 10px; font-family: var(--font-mono); color: var(--teal); background: var(--teal-dim); border: 0.5px solid rgba(29,206,150,0.25); padding: 3px 10px; border-radius: 99px; }
+
+  /* HERO */
+  .hero { padding: 4rem 2rem 3rem; max-width: 960px; margin: 0 auto; }
+  .hero-eyebrow { font-size: 11px; font-family: var(--font-mono); color: var(--teal); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1rem; }
+  .hero-title { font-family: var(--font-display); font-size: clamp(28px, 5vw, 42px); font-weight: normal; line-height: 1.25; color: var(--text); margin-bottom: 1rem; }
+  .hero-title em { color: var(--teal); font-style: normal; }
+  .hero-sub { font-size: 14px; color: var(--text2); max-width: 640px; line-height: 1.8; margin-bottom: 2.5rem; }
+  .hero-findings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 0.5px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 2rem; }
+  .hero-finding { background: var(--bg2); padding: 1.25rem 1.5rem; }
+  .hero-finding-num { font-size: 28px; font-weight: 300; font-family: var(--font-display); margin-bottom: 4px; }
+  .hero-finding-label { font-size: 11px; color: var(--text2); line-height: 1.5; }
+  .f-teal { color: var(--teal); }
+  .f-coral { color: var(--coral); }
+  .f-amber { color: var(--amber); }
+
+  /* SECTIONS */
+  section { padding: 0 2rem 3rem; max-width: 960px; margin: 0 auto; }
+  .section-header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.5rem; padding-top: 2.5rem; border-top: 0.5px solid var(--border); }
+  .section-num { font-size: 11px; font-family: var(--font-mono); color: var(--text3); }
+  .section-title { font-size: 16px; font-weight: 500; color: var(--text); }
+  .section-desc { font-size: 12px; color: var(--text3); margin-left: auto; max-width: 260px; text-align: right; line-height: 1.5; }
+
+  /* CARDS */
+  .card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; }
+  .card-label { font-size: 10px; font-family: var(--font-mono); color: var(--text3); letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 0.75rem; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+
+  /* MECHANISM FLOW */
+  .mechanism { display: flex; align-items: center; gap: 0; margin-bottom: 2rem; }
+  .mech-step { flex: 1; background: var(--bg2); border: 0.5px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; position: relative; }
+  .mech-step.active-path { border-color: var(--teal); }
+  .mech-step.null-path { border-color: var(--border2); opacity: 0.6; }
+  .mech-arrow { font-size: 18px; color: var(--text3); padding: 0 10px; flex-shrink: 0; }
+  .mech-arrow.null { color: var(--coral); font-size: 13px; }
+  .mech-label { font-size: 10px; font-family: var(--font-mono); color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .mech-var { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .mech-coef { font-size: 11px; font-family: var(--font-mono); }
+  .mech-coef.sig { color: var(--teal); }
+  .mech-coef.null { color: var(--coral); }
+  .mech-coef.mod { color: var(--amber); }
+  .mech-note { font-size: 10px; color: var(--text3); margin-top: 4px; }
+
+  /* SLIDER SECTION */
+  .shield-demo { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .slider-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  .slider-label { font-size: 12px; color: var(--text2); min-width: 160px; }
+  input[type=range] { flex: 1; accent-color: var(--teal); }
+  .slider-val { font-size: 13px; font-family: var(--font-mono); color: var(--teal); min-width: 36px; text-align: right; }
+  .shield-result { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .shield-num { text-align: center; }
+  .shield-big { font-size: 26px; font-weight: 300; font-family: var(--font-display); }
+  .shield-sub { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+  /* REGRESSION TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { font-size: 10px; font-family: var(--font-mono); color: var(--text3); text-align: left; padding: 6px 10px; border-bottom: 0.5px solid var(--border2); text-transform: uppercase; letter-spacing: 0.05em; }
+  td { padding: 7px 10px; border-bottom: 0.5px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--text2); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td.var-col { color: var(--text); font-family: var(--font-sans); }
+  .coef-pos { color: var(--teal); }
+  .coef-neg { color: var(--coral); }
+  .stars { color: var(--amber); }
+  .sig-row td { background: rgba(29,206,150,0.04); }
+
+  /* HETEROGENEITY */
+  .het-toggle { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+  .het-btn { font-size: 11px; padding: 5px 14px; border-radius: 99px; border: 0.5px solid var(--border2); background: transparent; color: var(--text3); cursor: pointer; transition: all 0.2s; font-family: var(--font-sans); }
+  .het-btn.active { background: var(--teal-dim); color: var(--teal); border-color: rgba(29,206,150,0.3); }
+  .het-bars { display: flex; flex-direction: column; gap: 10px; }
+  .het-bar-row { display: flex; align-items: center; gap: 10px; }
+  .het-bar-label { font-size: 11px; color: var(--text2); min-width: 110px; }
+  .het-bar-track { flex: 1; height: 20px; background: var(--bg3); border-radius: 4px; position: relative; overflow: hidden; }
+  .het-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; }
+  .het-bar-coef { font-size: 10px; font-family: var(--font-mono); }
+  .het-bar-p { font-size: 10px; color: var(--text3); min-width: 60px; text-align: right; }
+  .bar-sig { background: var(--teal-dim); }
+  .bar-sig .het-bar-coef { color: var(--teal); }
+  .bar-ns { background: var(--bg4); }
+  .bar-ns .het-bar-coef { color: var(--text3); }
+
+  /* PROVINCE CHART */
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* METHODOLOGY */
+  .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .method-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 10px; padding: 1.25rem; }
+  .method-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 0.5rem; }
+  .method-body { font-size: 12px; color: var(--text2); line-height: 1.7; }
+  .method-highlight { font-family: var(--font-mono); font-size: 11px; color: var(--amber); }
+
+  /* ROBUSTNESS */
+  .rob-row { display: flex; gap: 1rem; margin-bottom: 1rem; }
+  .rob-card { flex: 1; background: var(--bg2); border: 0.5px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; }
+  .rob-title { font-size: 11px; font-family: var(--font-mono); color: var(--text3); margin-bottom: 8px; }
+  .rob-coef { font-size: 20px; font-family: var(--font-display); font-weight: 300; margin-bottom: 2px; }
+  .rob-detail { font-size: 11px; color: var(--text2); }
+
+  /* FOOTER */
+  footer { border-top: 0.5px solid var(--border); padding: 2rem; text-align: center; font-size: 11px; color: var(--text3); font-family: var(--font-mono); }
+
+  @media (max-width: 640px) {
+    .hero-findings { grid-template-columns: 1fr; }
+    .grid-2, .grid-3, .method-grid { grid-template-columns: 1fr; }
+    .mechanism { flex-direction: column; }
+    .mech-arrow { transform: rotate(90deg); padding: 4px 0; }
+    .shield-result { grid-template-columns: 1fr; }
+    nav { padding: 0 1rem; gap: 1rem; }
+    .hero, section { padding-left: 1rem; padding-right: 1rem; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">The <span>Information Shield</span></div>
+  <div class="nav-links">
+    <div class="nav-link active" onclick="scrollTo('mechanism')">Mechanism</div>
+    <div class="nav-link" onclick="scrollTo('shield')">Shield Effect</div>
+    <div class="nav-link" onclick="scrollTo('results')">Results</div>
+    <div class="nav-link" onclick="scrollTo('heterogeneity')">Heterogeneity</div>
+    <div class="nav-link" onclick="scrollTo('robustness')">Robustness</div>
+    <div class="nav-link" onclick="scrollTo('methodology')">Methodology</div>
+  </div>
+  <div class="nav-badge">Vietnam PCI 2016–2020 · N=3,494</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Research Dashboard · Digital Transparency & Corruption · Vietnam</div>
+  <h1 class="hero-title">Digital transparency combats corruption<br>through firm <em>empowerment</em>,<br>not bureaucratic deterrence.</h1>
+  <p class="hero-sub">When firms can access provincial planning documents, they gain bargaining power to challenge illegitimate bureaucratic demands — even when harassment itself remains unchanged. This is the <em>information shield</em>.</p>
+  <div class="hero-findings">
+    <div class="hero-finding">
+      <div class="hero-finding-num f-coral">β = −1.156</div>
+      <div class="hero-finding-label">Interaction coefficient: usable transparency weakens the bribery payoff of harassment (WCB p = 0.089)</div>
+    </div>
+    <div class="hero-finding">
+      <div class="hero-finding-num f-teal">−58%</div>
+      <div class="hero-finding-label">Reduction in marginal harassment effect at 75th percentile of document access vs. mean</div>
+    </div>
+    <div class="hero-finding">
+      <div class="hero-finding-num f-amber">β = −2.947</div>
+      <div class="hero-finding-label">Shield effect for young firms (age ≤ 5 years), the group most dependent on public information</div>
+    </div>
+  </div>
+</div>
+
+<!-- MECHANISM -->
+<section id="mechanism">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <span class="section-title">The three-step mechanism</span>
+    <span class="section-desc">H1 rejected · H2 confirmed · H3 confirmed</span>
+  </div>
+
+  <div class="mechanism">
+    <div class="mech-step null-path">
+      <div class="mech-label">Step 1 — H1 rejected</div>
+      <div class="mech-var">Usable Transparency<br><small style="color:var(--text3);font-size:11px">AccessPlan</small></div>
+      <div class="mech-coef null">β = −0.248, p = 0.195</div>
+      <div class="mech-note">Does NOT reduce harassment — visibility cannot constrain weaponized compliance</div>
+    </div>
+    <div class="mech-arrow null">✕</div>
+    <div class="mech-step">
+      <div class="mech-label">Outcome</div>
+      <div class="mech-var">Bureaucratic<br>Harassment</div>
+      <div class="mech-coef sig">β = 0.951***, p &lt; 0.001</div>
+      <div class="mech-note">Strongly drives bribery — H2 confirmed</div>
+    </div>
+    <div class="mech-arrow">→</div>
+    <div class="mech-step">
+      <div class="mech-label">Outcome</div>
+      <div class="mech-var">Bribery<br><small style="color:var(--text3);font-size:11px">% of revenue</small></div>
+    </div>
+    <div style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6px;">
+      <div style="font-size:10px;color:var(--amber);font-family:var(--font-mono);text-align:center;margin-bottom:4px">moderates ↓</div>
+      <div style="font-size:20px;color:var(--teal);">⤵</div>
+    </div>
+    <div class="mech-step active-path">
+      <div class="mech-label">Step 3 — H3 confirmed</div>
+      <div class="mech-var">Usable Transparency<br><small style="color:var(--text3);font-size:11px">AccessPlan</small></div>
+      <div class="mech-coef mod">β = −1.156*, p = 0.089</div>
+      <div class="mech-note">The <em>information shield</em> — reduces the bribery payoff of harassment</div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-label">Usable transparency</div>
+      <div style="font-size:22px;font-weight:300;font-family:var(--font-display);color:var(--teal);margin-bottom:4px">2.398</div>
+      <div style="font-size:11px;color:var(--text2)">Mean AccessPlan score (SD = 0.139) across 22 provinces, 2016–2020</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Harassment prevalence</div>
+      <div style="font-size:22px;font-weight:300;font-family:var(--font-display);color:var(--coral);margin-bottom:4px">2.391</div>
+      <div style="font-size:11px;color:var(--text2)">Mean harassment score (1–4 scale). 65.6% of firms report positive bribery</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Average bribery rate</div>
+      <div style="font-size:22px;font-weight:300;font-family:var(--font-display);color:var(--amber);margin-bottom:4px">1.20%</div>
+      <div style="font-size:11px;color:var(--text2)">Mean bribery as % of annual revenues (SD = 3.47, max = 35%)</div>
+    </div>
+  </div>
+</section>
+
+<!-- SHIELD EFFECT -->
+<section id="shield">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <span class="section-title">Interactive shield effect calculator</span>
+    <span class="section-desc">Drag AccessPlan to see the live marginal effect of harassment on bribery</span>
+  </div>
+
+  <div class="shield-demo">
+    <div class="card-label" style="margin-bottom:1.25rem">Live marginal effect — based on centered specification (Table 4, col. 4)</div>
+    <div class="slider-row">
+      <div class="slider-label">AccessPlan score <span style="color:var(--text3);font-size:10px">(province mean)</span></div>
+      <input type="range" id="ap-slider" min="2.13" max="2.88" step="0.01" value="2.398">
+      <div class="slider-val" id="ap-val">2.40</div>
+    </div>
+    <div class="shield-result">
+      <div class="shield-num">
+        <div class="shield-big" id="marginal-effect" style="color:var(--teal)">0.954</div>
+        <div class="shield-sub">marginal effect of harassment<br>on bribery (pp per unit)</div>
+      </div>
+      <div class="shield-num">
+        <div class="shield-big" id="pct-change" style="color:var(--amber)">0%</div>
+        <div class="shield-sub">vs. sample mean marginal effect<br>(reference: mean AccessPlan)</div>
+      </div>
+      <div class="shield-num">
+        <div class="shield-big" id="shield-interp" style="color:var(--coral)">−</div>
+        <div class="shield-sub">shield interpretation at<br>this transparency level</div>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <div class="chart-wrap" style="height:180px;">
+        <canvas id="shield-chart" role="img" aria-label="Line chart showing marginal effect of harassment on bribery declining as AccessPlan increases from 2.13 to 2.88">Marginal effect of harassment on bribery declines from ~1.26 at low AccessPlan to ~0.40 at high AccessPlan.</canvas>
+      </div>
+    </div>
+    <div style="margin-top:10px;font-size:11px;color:var(--text3)">
+      Formula: ME = 0.954 + (−1.156) × (AccessPlan − 2.398) &nbsp;·&nbsp; P25 ≈ 2.13 &nbsp;·&nbsp; Mean = 2.398 &nbsp;·&nbsp; P75 ≈ 2.88
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem">
+    <div class="card-label">Conventional digitalization — null results (Table 3)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:0.5rem">
+      <div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">Website Quality (WebQuality) → Bribery</div>
+        <div style="font-size:18px;font-family:var(--font-display);font-weight:300;color:var(--text3)">β = −0.013 <span style="font-size:12px">p = 0.275</span></div>
+        <div style="font-size:10px;color:var(--text3);margin-top:2px">Expert-assessed portal quality score (0–50). No significant effect.</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">Website Usage Rate (WebUse) → Bribery</div>
+        <div style="font-size:18px;font-family:var(--font-display);font-weight:300;color:var(--text3)">β = 0.180 <span style="font-size:12px">p = 0.668</span></div>
+        <div style="font-size:10px;color:var(--text3);margin-top:2px">Share of firms using provincial website. No significant effect.</div>
+      </div>
+    </div>
+    <div style="margin-top:1rem;padding-top:0.75rem;border-top:0.5px solid var(--border);font-size:11px;color:var(--text3)">
+      ↳ Correlation between AccessPlan and WebQuality = −0.153 &nbsp;·&nbsp; AccessPlan and WebUse = −0.045 &nbsp;·&nbsp; These dimensions are largely orthogonal.
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS TABLE -->
+<section id="results">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <span class="section-title">Regression results — Table 4</span>
+    <span class="section-desc">Wild Cluster Bootstrap inference · 9,999 replications · Webb weights</span>
+  </div>
+
+  <div class="card" style="overflow-x:auto;margin-bottom:1rem">
+    <div class="card-label">Main specifications — all four columns</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Variable</th>
+          <th>Col (1)<br>Harassment</th>
+          <th>Col (2)<br>Bribery</th>
+          <th>Col (3)<br>Bribery (uncentered)</th>
+          <th>Col (4)<br>Bribery (centered)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="var-col">AccessPlan</td>
+          <td><span class="coef-neg">−0.248</span><br><span style="color:var(--text3)">(0.159) [0.195]</span></td>
+          <td>—</td>
+          <td><span class="coef-pos">1.666</span><br><span style="color:var(--text3)">(1.318) [0.213]</span></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td class="var-col">AccessPlan_c</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td><span class="coef-pos">2.018</span><br><span style="color:var(--text3)">(1.121) [0.086]</span></td>
+        </tr>
+        <tr class="sig-row">
+          <td class="var-col">Bureaucratic harassment</td>
+          <td>—</td>
+          <td><span class="coef-pos">0.951<span class="stars">***</span></span><br><span style="color:var(--text3)">(0.081) [0.000]</span></td>
+          <td><span class="coef-pos">3.548<span class="stars">**</span></span><br><span style="color:var(--text3)">(1.362) [0.028]</span></td>
+          <td><span class="coef-pos">0.954<span class="stars">***</span></span><br><span style="color:var(--text3)">(0.086) [0.000]</span></td>
+        </tr>
+        <tr class="sig-row">
+          <td class="var-col">AccessPlan × Harassment</td>
+          <td>—</td>
+          <td>—</td>
+          <td><span class="coef-neg">−1.088<span class="stars">*</span></span><br><span style="color:var(--text3)">(0.565) [0.089]</span></td>
+          <td><span class="coef-neg">−1.156<span class="stars">*</span></span><br><span style="color:var(--text3)">(0.566) [0.089]</span></td>
+        </tr>
+        <tr>
+          <td class="var-col" style="color:var(--text3)">Firm controls</td>
+          <td style="color:var(--teal);font-size:11px">Yes</td>
+          <td style="color:var(--teal);font-size:11px">Yes</td>
+          <td style="color:var(--teal);font-size:11px">Yes</td>
+          <td style="color:var(--teal);font-size:11px">Yes</td>
+        </tr>
+        <tr>
+          <td class="var-col" style="color:var(--text3)">Sector + Year FE</td>
+          <td style="color:var(--teal);font-size:11px">Yes</td>
+          <td style="color:var(--teal);font-size:11px">Yes</td>
+          <td style="color:var(--teal);font-size:11px">Yes</td>
+          <td style="color:var(--teal);font-size:11px">Yes</td>
+        </tr>
+        <tr>
+          <td class="var-col" style="color:var(--text3)">Observations</td>
+          <td>4,000</td>
+          <td>3,494</td>
+          <td>3,494</td>
+          <td>3,494</td>
+        </tr>
+        <tr>
+          <td class="var-col" style="color:var(--text3)">R²</td>
+          <td>0.018</td>
+          <td>0.036</td>
+          <td>0.038</td>
+          <td>0.041</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:10px;font-size:10px;color:var(--text3)">
+      Standard errors clustered by province in parentheses. Wild Cluster Bootstrap p-values (Webb weights, 9,999 replications) in brackets. *** p&lt;0.01, ** p&lt;0.05, * p&lt;0.1. Firm controls: ln_employees, ln_revenue, firm_age, oecd_country.
+    </div>
+  </div>
+
+  <div style="height:260px;">
+    <canvas id="coef-chart" role="img" aria-label="Bar chart comparing key regression coefficients across the four main specifications">Harassment coefficient is consistently around 0.95 across specifications. The interaction term is negative at -1.09 to -1.16.</canvas>
+  </div>
+</section>
+
+<!-- HETEROGENEITY -->
+<section id="heterogeneity">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <span class="section-title">Heterogeneity — who benefits most?</span>
+    <span class="section-desc">H4 confirmed: young firms + service sector benefit most</span>
+  </div>
+
+  <div class="het-toggle">
+    <button class="het-btn active" onclick="showHet('age')">By firm age</button>
+    <button class="het-btn" onclick="showHet('sector')">By sector</button>
+    <button class="het-btn" onclick="showHet('size')">By firm size</button>
+  </div>
+
+  <div class="card" id="het-panel">
+    <div class="card-label" id="het-title">Interaction coefficient: AccessPlan × Harassment by subgroup</div>
+    <div class="het-bars" id="het-bars"></div>
+    <div style="margin-top:1rem;padding-top:0.75rem;border-top:0.5px solid var(--border);font-size:11px;color:var(--text3)" id="het-note"></div>
+  </div>
+
+  <div style="margin-top:1rem;height:220px;">
+    <canvas id="het-chart" role="img" aria-label="Bar chart comparing interaction coefficients across subgroups">Young firms show the strongest shield effect at -2.947, service firms at -3.666, while mature and manufacturing firms show smaller non-significant effects.</canvas>
+  </div>
+</section>
+
+<!-- ROBUSTNESS -->
+<section id="robustness">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <span class="section-title">Robustness checks — Table 5</span>
+    <span class="section-desc">Extensive margin (LPM) + winsorized specification</span>
+  </div>
+  <div class="rob-row">
+    <div class="rob-card">
+      <div class="rob-title">Extensive margin — linear probability model</div>
+      <div class="rob-coef" style="color:var(--teal)">−0.224***</div>
+      <div class="rob-detail">SE = 0.061 &nbsp;·&nbsp; WCB p &lt; 0.001<br>Binary bribery indicator (any = 1). Shield effect holds at extensive margin — reduces probability of any payment at all. 34.4% of firms report zero bribery.</div>
+    </div>
+    <div class="rob-card">
+      <div class="rob-title">Winsorized bribery (99th percentile)</div>
+      <div class="rob-coef" style="color:var(--teal)">−0.860**</div>
+      <div class="rob-detail">SE = 0.308 &nbsp;·&nbsp; WCB p = 0.024<br>Continuous bribery winsorized at 99th percentile to address outlier influence. Interaction remains significant — results not driven by extreme values.</div>
+    </div>
+  </div>
+  <div style="height:180px;margin-top:0.5rem">
+    <canvas id="rob-chart" role="img" aria-label="Bar chart comparing interaction coefficients across baseline, LPM, and winsorized specifications">All three specifications show a negative and statistically significant interaction coefficient.</canvas>
+  </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section id="methodology">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <span class="section-title">Methodology notes</span>
+    <span class="section-desc">Wild Cluster Bootstrap · 22 provinces · PCI survey design</span>
+  </div>
+  <div class="method-grid">
+    <div class="method-card">
+      <div class="method-title">Why Wild Cluster Bootstrap?</div>
+      <div class="method-body">With only <span class="method-highlight">22 provinces</span>, conventional cluster-robust standard errors are unreliable — asymptotic approximations require sufficient clusters for the law of large numbers to hold. MacKinnon & Webb (2018) show CRVE is severely downward biased with &lt;30 clusters, leading to over-rejection. We use <span class="method-highlight">Webb weights, 9,999 replications</span>, which maintains correct size and adequate power even with 10–20 clusters.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-title">Three-equation design</div>
+      <div class="method-body">Eq.(1): Harassment ~ AccessPlan + controls → tests deterrence (H1). Eq.(2): Bribery ~ Harassment + controls → tests weaponized compliance (H2). Eq.(3): Bribery ~ AccessPlan × Harassment + controls → tests the information shield moderation (H3). Mean-centering AccessPlan at <span class="method-highlight">2.398</span> makes the harassment coefficient directly interpretable at average transparency.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-title">Data: Vietnam PCI survey</div>
+      <div class="method-body">Administered by VCCI with USAID support. Stratified sampling across firm size, sector, ownership. Five waves: <span class="method-highlight">2016–2020</span>. 22 provinces selected for complete responses on all key items. N ≈ 4,000 (harassment), N = 3,494 (bribery, reflecting item non-response on sensitive question).</div>
+    </div>
+    <div class="method-card">
+      <div class="method-title">Key variable: AccessPlan</div>
+      <div class="method-body">PCI question on ease of accessing provincial <em>planning documents</em>. Scale 1–5 (higher = easier). Operationalizes <em>usable transparency</em> — not website quality or usage rates, but whether firms can actually obtain needed information. Corr(AccessPlan, WebQuality) = <span class="method-highlight">−0.153</span>. These dimensions are largely orthogonal.</div>
+    </div>
+  </div>
+
+  <div style="margin-top:1.5rem">
+    <div class="card">
+      <div class="card-label">Correlation matrix — key variables (bribery sample, N=3,494)</div>
+      <div style="overflow-x:auto;margin-top:0.5rem">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>AccessPlan</th>
+              <th>Harassment</th>
+              <th>Bribery</th>
+              <th>ln_employees</th>
+              <th>ln_revenue</th>
+              <th>firm_age</th>
+              <th>WebQuality</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="var-col">AccessPlan</td><td>1</td><td><span class="coef-neg">−0.070***</span></td><td><span class="coef-neg">−0.042*</span></td><td><span class="coef-pos">0.113***</span></td><td><span class="coef-pos">0.035*</span></td><td><span class="coef-pos">0.076***</span></td><td><span class="coef-neg">−0.153***</span></td></tr>
+            <tr><td class="var-col">Harassment</td><td>—</td><td>1</td><td><span class="coef-pos">0.187***</span></td><td><span class="coef-neg">−0.078***</span></td><td><span class="coef-neg">−0.035*</span></td><td>−0.033</td><td>−0.001</td></tr>
+            <tr><td class="var-col">Bribery</td><td>—</td><td>—</td><td>1</td><td><span class="coef-neg">−0.039*</span></td><td>−0.024</td><td>−0.033</td><td>−0.009</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Information Shield Dashboard &nbsp;·&nbsp; Vietnam PCI 2016–2020 &nbsp;·&nbsp; 22 provinces &nbsp;·&nbsp; Wild Cluster Bootstrap inference (Webb weights, 9,999 replications) &nbsp;·&nbsp; Data: VCCI / USAID
+</footer>
+
+<script>
+/* ── NAV SCROLL ── */
+function scrollTo(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+/* ── SHIELD SLIDER ── */
+const B4 = 0.954;
+const B5 = -1.156;
+const MEAN_AP = 2.398;
+
+function calcME(ap) { return B4 + B5 * (ap - MEAN_AP); }
+
+const slider = document.getElementById('ap-slider');
+const apVal = document.getElementById('ap-val');
+const meEl = document.getElementById('marginal-effect');
+const pctEl = document.getElementById('pct-change');
+const interpEl = document.getElementById('shield-interp');
+
+function updateSlider() {
+  const ap = parseFloat(slider.value);
+  const me = calcME(ap);
+  const meanME = calcME(MEAN_AP);
+  const pct = ((me - meanME) / meanME * 100);
+  apVal.textContent = ap.toFixed(2);
+  meEl.textContent = me.toFixed(3);
+  pctEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+  pctEl.style.color = pct < 0 ? 'var(--teal)' : 'var(--coral)';
+  if (ap < 2.2) { interpEl.textContent = 'Low protection'; interpEl.style.color = 'var(--coral)'; }
+  else if (ap < 2.6) { interpEl.textContent = 'Moderate shield'; interpEl.style.color = 'var(--amber)'; }
+  else { interpEl.textContent = 'Strong shield'; interpEl.style.color = 'var(--teal)'; }
+  updateShieldChart(ap);
+}
+slider.addEventListener('input', updateSlider);
+
+/* ── SHIELD CHART ── */
+const shieldPoints = [];
+for (let ap = 2.13; ap <= 2.88; ap += 0.05) {
+  shieldPoints.push({ x: parseFloat(ap.toFixed(2)), y: parseFloat(calcME(ap).toFixed(3)) });
+}
+
+let shieldChart;
+window.addEventListener('load', () => {
+  shieldChart = new Chart(document.getElementById('shield-chart'), {
+    type: 'line',
+    data: {
+      datasets: [
+        {
+          label: 'Marginal effect of harassment',
+          data: shieldPoints,
+          borderColor: '#1dce96',
+          backgroundColor: 'rgba(29,206,150,0.08)',
+          fill: true,
+          tension: 0.3,
+          pointRadius: 0,
+        },
+        {
+          label: 'Current AccessPlan',
+          data: [{ x: MEAN_AP, y: calcME(MEAN_AP) }],
+          borderColor: '#f5a623',
+          backgroundColor: '#f5a623',
+          pointRadius: 7,
+          pointHoverRadius: 9,
+          type: 'scatter',
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { type: 'linear', min: 2.13, max: 2.88, ticks: { color: '#6b6865', font: { size: 10, family: 'monospace' } }, grid: { color: 'rgba(255,255,255,0.05)' }, title: { display: true, text: 'AccessPlan score', color: '#6b6865', font: { size: 10 } } },
+        y: { ticks: { color: '#6b6865', font: { size: 10, family: 'monospace' } }, grid: { color: 'rgba(255,255,255,0.05)' }, title: { display: true, text: 'Marginal effect (pp)', color: '#6b6865', font: { size: 10 } } }
+      }
+    }
+  });
+
+  buildCoefChart();
+  buildHetChart('age');
+  buildHetBars('age');
+  buildRobChart();
+});
+
+function updateShieldChart(ap) {
+  if (!shieldChart) return;
+  shieldChart.data.datasets[1].data = [{ x: ap, y: calcME(ap) }];
+  shieldChart.update('none');
+}
+
+/* ── COEFFICIENT CHART ── */
+function buildCoefChart() {
+  new Chart(document.getElementById('coef-chart'), {
+    type: 'bar',
+    data: {
+      labels: ['AccessPlan (H1)', 'Harassment (H2, col 2)', 'Harassment (col 4, @mean)', 'Interaction (col 3)', 'Interaction (col 4)'],
+      datasets: [{
+        label: 'Coefficient',
+        data: [-0.248, 0.951, 0.954, -1.088, -1.156],
+        backgroundColor: [-0.248, 0.951, 0.954, -1.088, -1.156].map(v => v > 0 ? 'rgba(29,206,150,0.6)' : 'rgba(255,107,71,0.6)'),
+        borderColor: [-0.248, 0.951, 0.954, -1.088, -1.156].map(v => v > 0 ? '#1dce96' : '#ff6b47'),
+        borderWidth: 1,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#6b6865', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        y: { ticks: { color: '#a09d97', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+      }
+    }
+  });
+}
+
+/* ── HETEROGENEITY ── */
+const hetData = {
+  age: {
+    title: 'By firm age — interaction coefficient (AccessPlan × Harassment)',
+    note: 'Young firms (age ≤ 5): β = −2.947***, p = 0.003. Mature firms: β = −0.626, p = 0.381. Difference test: F(1,21) = 4.82, p = 0.040. Young firms lack relational capital and informal regulatory knowledge, making public document access their primary instrument of resistance.',
+    bars: [
+      { label: 'Young (age ≤ 5)', coef: -2.947, p: 'p = 0.003***', sig: true },
+      { label: 'Mature (age > 5)', coef: -0.626, p: 'p = 0.381', sig: false },
+    ]
+  },
+  sector: {
+    title: 'By sector — interaction coefficient (AccessPlan × Harassment)',
+    note: 'Services: β = −3.666**, p = 0.012. Manufacturing: β = −0.082, p = 0.940. Difference test: F(1,21) = 3.97, p = 0.060. Service firms interact more intensively with planning, zoning, and licensing regulations, making document access more directly valuable in regulatory encounters.',
+    bars: [
+      { label: 'Services', coef: -3.666, p: 'p = 0.012**', sig: true },
+      { label: 'Manufacturing', coef: -0.082, p: 'p = 0.940', sig: false },
+    ]
+  },
+  size: {
+    title: 'By firm size — interaction coefficient (AccessPlan × Harassment)',
+    note: 'Large firms: β = −1.909, p = 0.124. Small firms: β = −0.137, p = 0.861. Neither is statistically significant, suggesting the shield operates through experience (age) and sector context rather than scale per se.',
+    bars: [
+      { label: 'Large firms', coef: -1.909, p: 'p = 0.124', sig: false },
+      { label: 'Small firms', coef: -0.137, p: 'p = 0.861', sig: false },
+    ]
+  }
+};
+
+let hetChartInst;
+function buildHetChart(key) {
+  const d = hetData[key];
+  const canvas = document.getElementById('het-chart');
+  if (hetChartInst) hetChartInst.destroy();
+  hetChartInst = new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: d.bars.map(b => b.label),
+      datasets: [{
+        label: 'Interaction coefficient',
+        data: d.bars.map(b => b.coef),
+        backgroundColor: d.bars.map(b => b.sig ? 'rgba(29,206,150,0.6)' : 'rgba(107,104,101,0.4)'),
+        borderColor: d.bars.map(b => b.sig ? '#1dce96' : '#6b6865'),
+        borderWidth: 1,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#a09d97', font: { size: 12 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        y: { ticks: { color: '#6b6865', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+      }
+    }
+  });
+}
+
+function buildHetBars(key) {
+  const d = hetData[key];
+  document.getElementById('het-title').textContent = d.title;
+  document.getElementById('het-note').textContent = d.note;
+  const maxAbs = Math.max(...d.bars.map(b => Math.abs(b.coef)));
+  document.getElementById('het-bars').innerHTML = d.bars.map(b => {
+    const w = (Math.abs(b.coef) / (maxAbs * 1.1) * 100).toFixed(1);
+    return `<div class="het-bar-row">
+      <div class="het-bar-label">${b.label}</div>
+      <div class="het-bar-track">
+        <div class="het-bar-fill ${b.sig ? 'bar-sig' : 'bar-ns'}" style="width:${w}%">
+          <span class="het-bar-coef">${b.coef.toFixed(3)}</span>
+        </div>
+      </div>
+      <div class="het-bar-p">${b.p}</div>
+    </div>`;
+  }).join('');
+}
+
+function showHet(key) {
+  document.querySelectorAll('.het-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  buildHetBars(key);
+  buildHetChart(key);
+}
+
+/* ── ROBUSTNESS CHART ── */
+function buildRobChart() {
+  new Chart(document.getElementById('rob-chart'), {
+    type: 'bar',
+    data: {
+      labels: ['Baseline (OLS)', 'Extensive margin (LPM)', 'Winsorized 99th pct'],
+      datasets: [{
+        label: 'Interaction coefficient',
+        data: [-1.156, -0.224, -0.860],
+        backgroundColor: ['rgba(29,206,150,0.6)', 'rgba(29,206,150,0.6)', 'rgba(29,206,150,0.6)'],
+        borderColor: ['#1dce96', '#1dce96', '#1dce96'],
+        borderWidth: 1,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#a09d97', font: { size: 12 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        y: { ticks: { color: '#6b6865', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>

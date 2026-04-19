@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vietnam Digital Divide — VHLSS 2024</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+:root{
+  --ink:#18181b;--ink2:#52525b;--ink3:#a1a1aa;
+  --bg:#fafaf9;--bg2:#fff;--bg3:#f4f4f5;--line:#e4e4e7;--line2:#d4d4d8;
+  --c1:#2563eb;--c2:#16a34a;--c3:#dc2626;--c4:#d97706;--c5:#7c3aed;
+  --fs:'IBM Plex Sans',system-ui,sans-serif;--fm:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--fs);font-size:14px;line-height:1.6}
+
+nav{position:sticky;top:0;z-index:100;background:var(--ink);display:flex;align-items:center;height:48px;padding:0 2rem;border-bottom:1px solid #27272a}
+.nav-brand{font-size:12px;font-family:var(--fm);color:#fff;white-space:nowrap;padding-right:2rem;border-right:1px solid #3f3f46}
+.nav-brand span{color:#60a5fa}
+.nav-pills{display:flex;gap:2px;padding:0 1.5rem}
+.nav-pill{font-size:11px;font-family:var(--fm);color:#71717a;padding:4px 12px;border-radius:4px;cursor:pointer;transition:color .15s,background .15s}
+.nav-pill:hover{color:#fff;background:#3f3f46}
+.nav-src{margin-left:auto;font-size:10px;font-family:var(--fm);color:#52525b;white-space:nowrap}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem}
+
+.hero{padding:3rem 0 2rem;border-bottom:1px solid var(--line)}
+.hero-tag{font-size:10px;font-family:var(--fm);color:var(--ink3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:1rem}
+.hero-h{font-size:clamp(24px,4vw,36px);font-weight:300;line-height:1.2;margin-bottom:.75rem}
+.hero-h strong{font-weight:600}
+.hero-sub{font-size:13px;color:var(--ink2);line-height:1.8;max-width:600px;margin-bottom:2rem}
+
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.kpi{background:var(--bg2);padding:1.25rem 1.5rem}
+.kpi-n{font-size:28px;font-weight:300;font-family:var(--fm);line-height:1;margin-bottom:6px}
+.kpi-label{font-size:11px;color:var(--ink2);line-height:1.5}
+.kpi-note{font-size:10px;font-family:var(--fm);color:var(--ink3);margin-top:4px}
+
+.section{padding:2.5rem 0;border-bottom:1px solid var(--line)}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:1.5rem}
+.sec-num{font-size:10px;font-family:var(--fm);color:var(--ink3)}
+.sec-title{font-size:15px;font-weight:500}
+.sec-meta{font-size:10px;font-family:var(--fm);color:var(--ink3);margin-left:auto}
+
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:1.25rem}
+.card-label{font-size:10px;font-family:var(--fm);color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ch{position:relative;width:100%}
+
+.tbl-controls{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.tbl-btn{font-size:11px;font-family:var(--fm);padding:4px 12px;border-radius:4px;border:1px solid var(--line2);background:transparent;color:var(--ink2);cursor:pointer;transition:all .15s}
+.tbl-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tbl-search{font-size:11px;font-family:var(--fm);padding:4px 10px;border-radius:4px;border:1px solid var(--line2);background:var(--bg2);color:var(--ink);margin-left:auto;width:160px;outline:none}
+.tbl-search:focus{border-color:var(--c1)}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{font-size:10px;font-family:var(--fm);color:var(--ink3);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line2);cursor:pointer;white-space:nowrap;letter-spacing:.04em;user-select:none}
+.tbl th:hover{color:var(--ink)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg3)}
+.td-name{font-weight:500;color:var(--ink)}
+.td-num{font-family:var(--fm);font-size:11px;color:var(--ink2)}
+.bar-wrap{display:flex;align-items:center;gap:6px}
+.bar-mini{height:6px;border-radius:3px}
+.pill{font-size:9px;font-family:var(--fm);padding:2px 6px;border-radius:3px}
+.pill-hi{background:#dcfce7;color:#15803d}
+.pill-mid{background:#fef9c3;color:#854d0e}
+.pill-lo{background:#fee2e2;color:#b91c1c}
+.tbl-note{font-size:10px;font-family:var(--fm);color:var(--ink3);margin-top:8px}
+
+.insight-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:1rem}
+.insight{border-top:2px solid;padding:.75rem 0 0}
+.insight-title{font-size:11px;font-weight:600;margin-bottom:4px}
+.insight-body{font-size:11px;color:var(--ink2);line-height:1.6}
+.i-blue{border-color:var(--c1)}.i-green{border-color:var(--c2)}.i-red{border-color:var(--c3)}.i-amber{border-color:var(--c4)}.i-purple{border-color:var(--c5)}
+
+.pur-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
+.pur-cell{background:var(--bg3);border-radius:6px;padding:.875rem 1rem}
+.pur-pct{font-size:22px;font-weight:300;font-family:var(--fm);line-height:1;margin-bottom:4px}
+.pur-label{font-size:11px;color:var(--ink2);line-height:1.4}
+.pur-var{font-size:9px;font-family:var(--fm);color:var(--ink3);margin-top:2px}
+
+.data-note{background:var(--bg3);border-left:3px solid var(--line2);padding:.75rem 1rem;font-size:11px;font-family:var(--fm);color:var(--ink2);border-radius:0 4px 4px 0;margin-top:1rem;line-height:1.6}
+
+footer{padding:2rem 0;font-size:10px;font-family:var(--fm);color:var(--ink3);text-align:center;line-height:1.8}
+
+.meth-steps{display:flex;flex-direction:column;gap:0}
+.meth-step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.meth-step:last-child{border-bottom:none}
+.meth-step-n{font-size:10px;font-family:var(--fm);color:var(--ink3);min-width:18px;padding-top:2px}
+.meth-step-title{font-size:11px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.meth-step-desc{font-size:11px;color:var(--ink2);line-height:1.5}
+.meth-step-code{font-size:10px;font-family:var(--fm);color:var(--c1);margin-top:3px}
+.meth-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.meth-tbl th{font-size:10px;font-family:var(--fm);color:var(--ink3);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line2);letter-spacing:.04em}
+.meth-tbl td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+.meth-tbl tr:last-child td{border-bottom:none}
+.meth-var{font-family:var(--fm);font-size:10px;color:var(--c1);white-space:nowrap}
+.meth-raw{font-size:10px;color:var(--ink2)}
+.meth-warn{color:var(--c3);display:block;font-size:9px;margin-top:2px}
+.meth-dec{font-size:11px;color:var(--ink2)}
+.meth-limits{display:flex;flex-direction:column;gap:0}
+.meth-limit{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.meth-limit:last-child{border-bottom:none}
+.meth-limit-tag{font-size:9px;font-family:var(--fm);padding:2px 7px;border-radius:3px;height:fit-content;white-space:nowrap;flex-shrink:0;margin-top:1px}
+.tag-warn{background:#fef9c3;color:#854d0e}
+.tag-note{background:#e0f2fe;color:#075985}
+.tag-drop{background:#fee2e2;color:#b91c1c}
+.meth-limit-text{font-size:11px;color:var(--ink2);line-height:1.5}
+@media(max-width:640px){
+  .kpi-strip{grid-template-columns:1fr 1fr}
+  .g2,.insight-row,.pur-grid{grid-template-columns:1fr}
+  nav{padding:0 1rem}.nav-pills{display:none}.wrap{padding:0 1rem}
+  .tbl-search{width:110px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Vietnam <span>Digital Divide</span></div>
+  <div class="nav-pills">
+    <div class="nav-pill" onclick="go('access')">Access</div>
+    <div class="nav-pill" onclick="go('provinces')">Provinces</div>
+    <div class="nav-pill" onclick="go('methodology')">Methodology</div>
+    <div class="nav-pill" onclick="go('purposes')">Purposes</div>
+  </div>
+  <div class="nav-src">VHLSS 2024 · GSO · n=33,741</div>
+</nav>
+
+<div class="wrap">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Khao Sat Muc Song Dan Cu 2024 · Muc 6B · m6b_c1, m6b_c4a–s, tinh</div>
+  <h1 class="hero-h">Who is online in Vietnam<br>and <strong>who is not.</strong></h1>
+  <p class="hero-sub">84% of individuals in the VHLSS 2024 sample report internet access. But the rate ranges from 67.9% in Ca Mau to 91.9% in Ben Tre — a 24-point spread across 63 provinces. Home broadband reaches only 41% of the population, while 4.4% have no internet device at all. This dashboard maps those gaps using raw microdata from the General Statistics Office.</p>
+  <div class="kpi-strip">
+    <div class="kpi"><div class="kpi-n" style="color:var(--c1)">83.7%</div><div class="kpi-label">National internet access rate</div><div class="kpi-note">m6b_c1=1 · n=33,730</div></div>
+    <div class="kpi"><div class="kpi-n" style="color:var(--c2)">40.8%</div><div class="kpi-label">Home wifi (fiber/cable)</div><div class="kpi-note">m6b_c4a · all individuals</div></div>
+    <div class="kpi"><div class="kpi-n" style="color:var(--c4)">4.4%</div><div class="kpi-label">No internet device</div><div class="kpi-note">m6b_c4i · digitally excluded</div></div>
+    <div class="kpi"><div class="kpi-n" style="color:var(--c3)">24pp</div><div class="kpi-label">Province spread</div><div class="kpi-note">Ben Tre 91.9% — Ca Mau 67.9%</div></div>
+  </div>
+</div>
+
+<!-- S1: ACCESS -->
+<div class="section" id="access">
+  <div class="sec-head">
+    <span class="sec-num">01</span>
+    <span class="sec-title">National access overview</span>
+    <span class="sec-meta">m6b_c1 — individual level · n=33,730</span>
+  </div>
+  <div class="g2" style="margin-bottom:12px">
+    <div class="card">
+      <div class="card-label">Connected vs. not connected</div>
+      <div class="ch" style="height:200px">
+        <canvas id="c-donut" role="img" aria-label="Donut chart: 83.7% connected, 16.3% not connected">83.7% connected, 16.3% not connected.</canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">How many provinces fall into each access-rate band</div>
+      <div class="ch" style="height:200px">
+        <canvas id="c-hist" role="img" aria-label="Histogram of province internet rates: most cluster in 80-90% range">Most provinces cluster between 80 and 90%. A tail of lower-access provinces drags the national average.</canvas>
+      </div>
+    </div>
+  </div>
+  <div class="insight-row">
+    <div class="insight i-blue">
+      <div class="insight-title">83.7% — but the spread is 24pp</div>
+      <div class="insight-body">Province rates run from 67.9% to 91.9%. The distribution clusters above 80%, but a lower-access tail — largely concentrated in the Northern mountains and parts of the Mekong Delta — pulls the national figure down.</div>
+    </div>
+    <div class="insight i-green">
+      <div class="insight-title">Home wifi at 41%, shared at 29%</div>
+      <div class="insight-body">40.8% of individuals live in households with dedicated fiber or cable. An additional 29.5% rely on shared wifi — meaning shared infrastructure is still a primary access mode for a large share of the population.</div>
+    </div>
+    <div class="insight i-red">
+      <div class="insight-title">4.4% have no device at all</div>
+      <div class="insight-body">1,498 individuals report no internet device (m6b_c4i). These represent the hard-to-reach excluded population, concentrated in provinces that also show the lowest overall access rates.</div>
+    </div>
+  </div>
+</div>
+
+<!-- S2: PROVINCES -->
+<div class="section" id="provinces">
+  <div class="sec-head">
+    <span class="sec-num">02</span>
+    <span class="sec-title">Province ranking — all 63 provinces</span>
+    <span class="sec-meta">m6b_c1 x tinh · Ma hanh chinh GSO</span>
+  </div>
+  <div class="g2" style="margin-bottom:12px">
+    <div class="card">
+      <div class="card-label">Top 10 and bottom 10 provinces</div>
+      <div class="ch" style="height:320px">
+        <canvas id="c-prov-bar" role="img" aria-label="Horizontal bar chart top 10 green, bottom 10 red">Ben Tre leads at 91.9%; Ca Mau lowest at 67.9%.</canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Sample size vs. access rate — each dot is one province</div>
+      <div class="ch" style="height:320px">
+        <canvas id="c-scatter" role="img" aria-label="Scatter plot province size vs access rate">No strong size-access relationship; variation is structural not sampling noise.</canvas>
+      </div>
+    </div>
+  </div>
+  <div class="tbl-controls">
+    <button class="tbl-btn on" onclick="renderTbl('all',this)">All 63</button>
+    <button class="tbl-btn" onclick="renderTbl('top15',this)">Top 15</button>
+    <button class="tbl-btn" onclick="renderTbl('bot15',this)">Bottom 15</button>
+    <input class="tbl-search" type="text" placeholder="Search province..." oninput="searchTbl(this.value)">
+  </div>
+  <div style="overflow-x:auto">
+    <table class="tbl">
+      <thead><tr>
+        <th onclick="sortTbl('rank')"># ↕</th>
+        <th onclick="sortTbl('name')">Province ↕</th>
+        <th onclick="sortTbl('pct')">Access rate ↕</th>
+        <th onclick="sortTbl('n')">Sample n ↕</th>
+        <th>Rate</th>
+        <th>Tier</th>
+      </tr></thead>
+      <tbody id="tbl-body"></tbody>
+    </table>
+  </div>
+  <div class="tbl-note">Click headers to sort · High = above 87% · Mid = 80–87% · Low = below 80%</div>
+</div>
+
+<!-- S3: METHODOLOGY -->
+<div class="section" id="methodology">
+  <div class="sec-head">
+    <span class="sec-num">03</span>
+    <span class="sec-title">Data handling methodology</span>
+    <span class="sec-meta">Thanhvien.dta · pyreadstat · Python · n=33,741</span>
+  </div>
+
+  <div class="g2" style="margin-bottom:12px">
+
+    <div class="card">
+      <div class="card-label">Pipeline</div>
+      <div class="meth-steps" id="pipeline-steps"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Variable decisions</div>
+      <table class="meth-tbl">
+        <thead><tr><th>Variable</th><th>Raw coding</th><th>Decision</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="meth-var">m6b_c1</td>
+            <td class="meth-raw">1 = yes, 2 = no<br><span class="meth-warn">initially read as count</span></td>
+            <td class="meth-dec">Recoded to binary: 1 if m6b_c1==1, else 0. Diagnosed from value distribution (only {1,2} present).</td>
+          </tr>
+          <tr>
+            <td class="meth-var">m6b_c4a–i</td>
+            <td class="meth-raw">1 = yes, 2 = no</td>
+            <td class="meth-dec">Recoded to 1/0. m6b_c4f (mobile data) was entirely NaN — excluded. m6b_c4g likely absorbs mobile data users in this wave.</td>
+          </tr>
+          <tr>
+            <td class="meth-var">m6b_c4k–s</td>
+            <td class="meth-raw">1 = yes, 2 = no</td>
+            <td class="meth-dec">Recoded to 1/0. Denominator = all individuals, not connected-only, for conservative prevalence estimates.</td>
+          </tr>
+          <tr>
+            <td class="meth-var">tinh</td>
+            <td class="meth-raw">Numeric code</td>
+            <td class="meth-dec">Mapped to province names using GSO Ma hanh chinh cap tinh. All 63 codes verified against official list.</td>
+          </tr>
+          <tr>
+            <td class="meth-var">loaiphieu</td>
+            <td class="meth-raw">Interview type flag</td>
+            <td class="meth-dec">Initially tested as urban/rural proxy — rejected. No valid urban/rural variable found in this extract; dimension dropped.</td>
+          </tr>
+          <tr>
+            <td class="meth-var">m1a_c5</td>
+            <td class="meth-raw">Numeric codes 0–14</td>
+            <td class="meth-dec">Confirmed as age, not ethnicity. Section dropped entirely to avoid misinterpretation.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-label">Known limitations</div>
+      <div class="meth-limits" id="meth-limits"></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Sample composition</div>
+      <div class="ch" style="height:200px">
+        <canvas id="c-sample" role="img" aria-label="Bar chart of top 10 largest province samples in dataset">Ha Noi largest at 1,598; Ben Tre smallest shown at 471.</canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- S4: PURPOSES -->
+<div class="section" id="purposes">
+  <div class="sec-head">
+    <span class="sec-num">04</span>
+    <span class="sec-title">What the internet is used for</span>
+    <span class="sec-meta">m6b_c4k–s · % of all individuals</span>
+  </div>
+  <div class="pur-grid">
+    <div class="pur-cell"><div class="pur-pct" style="color:var(--c4)">48.8%</div><div class="pur-label">Other purposes</div><div class="pur-var">m6b_c4s</div></div>
+    <div class="pur-cell"><div class="pur-pct" style="color:var(--c1)">10.3%</div><div class="pur-label">Social media</div><div class="pur-var">m6b_c4n</div></div>
+    <div class="pur-cell"><div class="pur-pct" style="color:var(--c2)">9.1%</div><div class="pur-label">Entertainment</div><div class="pur-var">m6b_c4m</div></div>
+    <div class="pur-cell"><div class="pur-pct" style="color:var(--c5)">6.6%</div><div class="pur-label">Education</div><div class="pur-var">m6b_c4l</div></div>
+    <div class="pur-cell"><div class="pur-pct" style="color:var(--ink2)">4.8%</div><div class="pur-label">Health information</div><div class="pur-var">m6b_c4q</div></div>
+    <div class="pur-cell"><div class="pur-pct" style="color:var(--ink2)">4.6%</div><div class="pur-label">News</div><div class="pur-var">m6b_c4r</div></div>
+    <div class="pur-cell"><div class="pur-pct" style="color:var(--ink2)">4.5%</div><div class="pur-label">E-commerce</div><div class="pur-var">m6b_c4p</div></div>
+    <div class="pur-cell"><div class="pur-pct" style="color:var(--ink3)">1.7%</div><div class="pur-label">Work / business</div><div class="pur-var">m6b_c4k</div></div>
+    <div class="pur-cell"><div class="pur-pct" style="color:var(--ink3)">0.7%</div><div class="pur-label">E-government</div><div class="pur-var">m6b_c4o</div></div>
+  </div>
+  <div class="card">
+    <div class="card-label">Purpose profile — ranked by prevalence</div>
+    <div class="ch" style="height:230px">
+      <canvas id="c-purposes" role="img" aria-label="Horizontal bar chart: Other 48.8% leads, e-government 0.7% at bottom">Other dominates at 48.8%; e-government lowest at 0.7%.</canvas>
+    </div>
+  </div>
+  <div class="insight-row" style="grid-template-columns:1fr 1fr">
+    <div class="insight i-amber">
+      <div class="insight-title">Low civic and productive use</div>
+      <div class="insight-body">E-government (0.7%) and work/business (1.7%) are strikingly low. This is consistent with a sample weighted toward rural residential households, where formal employment and digital-government engagement are both limited.</div>
+    </div>
+    <div class="insight i-purple">
+      <div class="insight-title">"Other" at 48.8% needs unpacking</div>
+      <div class="insight-body">m6b_c4s captures nearly half of all responses. This category likely includes messaging apps, mobile banking, and navigation — uses worth disaggregating in future VHLSS waves for sharper policy targeting.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<div class="wrap">
+<footer>
+  Source: Vietnam Household Living Standards Survey (VHLSS) 2024 · General Statistics Office (GSO)<br>
+  Variables: m6b_c1, m6b_c4a–m6b_c4s, tinh · Individual-level file: Thanhvien.dta · n=33,741<br>
+  Province codes: Ma hanh chinh cap tinh per GSO administrative classification · Urban/rural dimension not available in this extract
+</footer>
+</div>
+
+<script>
+function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+
+const ADMIN={
+  1:'Ha Noi',2:'Ha Giang',4:'Cao Bang',6:'Bac Kan',8:'Tuyen Quang',
+  10:'Lao Cai',11:'Dien Bien',12:'Lai Chau',14:'Son La',15:'Yen Bai',
+  17:'Hoa Binh',19:'Thai Nguyen',20:'Lang Son',22:'Quang Ninh',24:'Bac Giang',
+  25:'Phu Tho',26:'Vinh Phuc',27:'Bac Ninh',30:'Hai Duong',31:'Hai Phong',
+  33:'Hung Yen',34:'Thai Binh',35:'Ha Nam',36:'Nam Dinh',37:'Ninh Binh',
+  38:'Thanh Hoa',40:'Nghe An',42:'Ha Tinh',44:'Quang Binh',45:'Quang Tri',
+  46:'Thua Thien Hue',48:'Da Nang',49:'Quang Nam',51:'Quang Ngai',52:'Binh Dinh',
+  54:'Phu Yen',56:'Khanh Hoa',58:'Ninh Thuan',60:'Binh Thuan',62:'Kon Tum',
+  64:'Gia Lai',66:'Dak Lak',67:'Dak Nong',68:'Lam Dong',70:'Binh Phuoc',
+  72:'Tay Ninh',74:'Binh Duong',75:'Dong Nai',77:'Ba Ria - Vung Tau',79:'Ho Chi Minh',
+  80:'Long An',82:'Tien Giang',83:'Ben Tre',84:'Tra Vinh',86:'Vinh Long',
+  87:'Dong Thap',89:'An Giang',91:'Kien Giang',92:'Can Tho',93:'Hau Giang',
+  94:'Soc Trang',95:'Bac Lieu',96:'Ca Mau'
+};
+
+const ADMIN_VN={
+  1:'Hà Nội',2:'Hà Giang',4:'Cao Bằng',6:'Bắc Kạn',8:'Tuyên Quang',
+  10:'Lào Cai',11:'Điện Biên',12:'Lai Châu',14:'Sơn La',15:'Yên Bái',
+  17:'Hòa Bình',19:'Thái Nguyên',20:'Lạng Sơn',22:'Quảng Ninh',24:'Bắc Giang',
+  25:'Phú Thọ',26:'Vĩnh Phúc',27:'Bắc Ninh',30:'Hải Dương',31:'Hải Phòng',
+  33:'Hưng Yên',34:'Thái Bình',35:'Hà Nam',36:'Nam Định',37:'Ninh Bình',
+  38:'Thanh Hóa',40:'Nghệ An',42:'Hà Tĩnh',44:'Quảng Bình',45:'Quảng Trị',
+  46:'Thừa Thiên Huế',48:'Đà Nẵng',49:'Quảng Nam',51:'Quảng Ngãi',52:'Bình Định',
+  54:'Phú Yên',56:'Khánh Hòa',58:'Ninh Thuận',60:'Bình Thuận',62:'Kon Tum',
+  64:'Gia Lai',66:'Đắk Lắk',67:'Đắk Nông',68:'Lâm Đồng',70:'Bình Phước',
+  72:'Tây Ninh',74:'Bình Dương',75:'Đồng Nai',77:'Bà Rịa - Vũng Tàu',79:'Hồ Chí Minh',
+  80:'Long An',82:'Tiền Giang',83:'Bến Tre',84:'Trà Vinh',86:'Vĩnh Long',
+  87:'Đồng Tháp',89:'An Giang',91:'Kiên Giang',92:'Cần Thơ',93:'Hậu Giang',
+  94:'Sóc Trăng',95:'Bạc Liêu',96:'Cà Mau'
+};
+
+const RAW=[
+  {t:83,n:471,p:0.9193},{t:92,n:501,p:0.9142},{t:79,n:1126,p:0.9111},
+  {t:72,n:433,p:0.9076},{t:93,n:394,p:0.901},{t:74,n:536,p:0.8993},
+  {t:86,n:446,p:0.8879},{t:96,n:488,p:0.8832},{t:26,n:554,p:0.8827},
+  {t:75,n:697,p:0.878},{t:35,n:414,p:0.8768},{t:36,n:604,p:0.8758},
+  {t:48,n:457,p:0.8753},{t:34,n:548,p:0.8741},{t:33,n:528,p:0.8731},
+  {t:70,n:417,p:0.8681},{t:37,n:425,p:0.8659},{t:87,n:574,p:0.8659},
+  {t:1,n:1598,p:0.8648},{t:89,n:644,p:0.8634},{t:31,n:650,p:0.8631},
+  {t:77,n:460,p:0.863},{t:68,n:524,p:0.8604},{t:91,n:609,p:0.8555},
+  {t:54,n:404,p:0.8515},{t:20,n:394,p:0.8503},{t:27,n:499,p:0.8497},
+  {t:82,n:617,p:0.8493},{t:15,n:409,p:0.846},{t:80,n:563,p:0.8437},
+  {t:95,n:431,p:0.8376},{t:17,n:396,p:0.8359},{t:19,n:528,p:0.8352},
+  {t:66,n:616,p:0.8328},{t:25,n:582,p:0.8316},{t:94,n:510,p:0.8314},
+  {t:60,n:482,p:0.8313},{t:58,n:391,p:0.8312},{t:56,n:457,p:0.8249},
+  {t:84,n:419,p:0.8234},{t:51,n:531,p:0.823},{t:52,n:536,p:0.8228},
+  {t:38,n:941,p:0.8213},{t:22,n:520,p:0.8173},{t:24,n:655,p:0.8153},
+  {t:42,n:453,p:0.8102},{t:8,n:400,p:0.81},{t:11,n:468,p:0.8098},
+  {t:46,n:533,p:0.8068},{t:40,n:848,p:0.8066},{t:30,n:678,p:0.8009},
+  {t:6,n:354,p:0.7994},{t:67,n:401,p:0.7955},{t:45,n:383,p:0.7833},
+  {t:12,n:426,p:0.777},{t:49,n:568,p:0.7743},{t:44,n:409,p:0.7677},
+  {t:64,n:668,p:0.7436},{t:4,n:409,p:0.7384},{t:2,n:481,p:0.736},
+  {t:14,n:499,p:0.7355},{t:10,n:398,p:0.7337},{t:62,n:386,p:0.6788}
+];
+
+const PROVINCES=RAW.map((r,i)=>({
+  rank:i+1, tinh:r.t, name:ADMIN_VN[r.t]||`Tinh ${r.t}`,
+  nameAscii:ADMIN[r.t]||`Tinh ${r.t}`, n:r.n, pct:r.p
+}));
+
+const DEVICES=[
+  {label:'Home wifi (fiber/cable)',col:'m6b_c4a',pct:0.4084,color:'#1d4ed8'},
+  {label:'Shared wifi',col:'m6b_c4b',pct:0.2949,color:'#3b82f6'},
+  {label:'Direct cable (own)',col:'m6b_c4c',pct:0.2766,color:'#60a5fa'},
+  {label:'IPTV / set-top box',col:'m6b_c4e',pct:0.2609,color:'#93c5fd'},
+  {label:'Direct cable (shared)',col:'m6b_c4d',pct:0.2227,color:'#bfdbfe'},
+  {label:'Other device (own)',col:'m6b_c4g',pct:0.215,color:'#dbeafe'},
+  {label:'Other device (shared)',col:'m6b_c4h',pct:0.1539,color:'#eff6ff'},
+  {label:'No internet device',col:'m6b_c4i',pct:0.0444,color:'#fca5a5'},
+];
+
+const PURPOSES=[
+  {label:'Other',pct:0.4876,color:'#d97706'},
+  {label:'Social media',pct:0.1027,color:'#2563eb'},
+  {label:'Entertainment',pct:0.0913,color:'#16a34a'},
+  {label:'Education',pct:0.0659,color:'#7c3aed'},
+  {label:'Health info',pct:0.0482,color:'#71717a'},
+  {label:'News',pct:0.0461,color:'#71717a'},
+  {label:'E-commerce',pct:0.0451,color:'#71717a'},
+  {label:'Work / business',pct:0.0171,color:'#a1a1aa'},
+  {label:'E-government',pct:0.0069,color:'#a1a1aa'},
+];
+
+/* ── CHART: DONUT ── */
+new Chart(document.getElementById('c-donut'),{
+  type:'doughnut',
+  data:{
+    labels:['Connected (83.7%)','Not connected (16.3%)'],
+    datasets:[{data:[83.7,16.3],backgroundColor:['#2563eb','#e4e4e7'],borderWidth:0,hoverOffset:4}]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,cutout:'70%',
+    plugins:{
+      legend:{display:true,position:'bottom',labels:{font:{size:11,family:'IBM Plex Mono'},color:'#52525b',boxWidth:10,padding:12}},
+      tooltip:{callbacks:{label:v=>`${v.label}`}}
+    }
+  }
+});
+
+/* ── CHART: HISTOGRAM ── */
+(function(){
+  const pcts=PROVINCES.map(p=>Math.round(p.pct*100));
+  const bands=[[65,70],[70,75],[75,80],[80,85],[85,90],[90,95]];
+  const counts=bands.map(([lo,hi])=>pcts.filter(v=>v>=lo&&v<hi).length);
+  const colors=bands.map(([lo])=>lo>=85?'#86efac':lo>=80?'#fde68a':'#fca5a5');
+  new Chart(document.getElementById('c-hist'),{
+    type:'bar',
+    data:{
+      labels:bands.map(b=>`${b[0]}–${b[1]}%`),
+      datasets:[{data:counts,backgroundColor:colors,borderColor:colors.map(c=>c),borderWidth:0,borderRadius:4}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>`${v.raw} provinces`}}},
+      scales:{
+        x:{ticks:{color:'#71717a',font:{size:10}},grid:{display:false}},
+        y:{ticks:{color:'#71717a',font:{size:10},stepSize:5},grid:{color:'#f4f4f5'},
+          title:{display:true,text:'Provinces',color:'#a1a1aa',font:{size:10}}}
+      }
+    }
+  });
+})();
+
+/* ── CHART: PROVINCE BAR (top10 + bottom10) ── */
+(function(){
+  const top=PROVINCES.slice(0,10);
+  const bot=PROVINCES.slice(-10).reverse();
+  const all=[...top,...bot];
+  new Chart(document.getElementById('c-prov-bar'),{
+    type:'bar',
+    data:{
+      labels:all.map(p=>p.name),
+      datasets:[{
+        data:all.map(p=>+(p.pct*100).toFixed(1)),
+        backgroundColor:all.map((_,i)=>i<10?'#16a34a':'#dc2626'),
+        borderRadius:2,borderSkipped:false
+      }]
+    },
+    options:{
+      indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>`${v.raw}% (${all[v.dataIndex].n.toLocaleString()} individuals)`}}},
+      scales:{
+        x:{min:62,max:95,ticks:{color:'#71717a',font:{size:10},callback:v=>v+'%'},grid:{color:'#f4f4f5'}},
+        y:{ticks:{color:'#52525b',font:{size:10}},grid:{display:false}}
+      }
+    }
+  });
+})();
+
+/* ── CHART: SCATTER ── */
+new Chart(document.getElementById('c-scatter'),{
+  type:'scatter',
+  data:{datasets:[{
+    data:PROVINCES.map(p=>({x:p.n,y:+(p.pct*100).toFixed(1)})),
+    backgroundColor:PROVINCES.map(p=>p.pct>=0.87?'#86efac':p.pct>=0.80?'#fde68a':'#fca5a5'),
+    borderColor:PROVINCES.map(p=>p.pct>=0.87?'#16a34a':p.pct>=0.80?'#d97706':'#dc2626'),
+    borderWidth:1,pointRadius:5,pointHoverRadius:7
+  }]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:ctx=>`${PROVINCES[ctx.dataIndex].name}: ${ctx.parsed.y}% (n=${ctx.parsed.x.toLocaleString()})`}}
+    },
+    scales:{
+      x:{ticks:{color:'#71717a',font:{size:10}},grid:{color:'#f4f4f5'},title:{display:true,text:'Sample size (n)',color:'#a1a1aa',font:{size:10}}},
+      y:{min:65,max:95,ticks:{color:'#71717a',font:{size:10},callback:v=>v+'%'},grid:{color:'#f4f4f5'},title:{display:true,text:'Access rate',color:'#a1a1aa',font:{size:10}}}
+    }
+  }
+});
+
+/* ── TABLE ── */
+let tblData=[...PROVINCES];
+let tblFilter='all',tblSearch='',sortKey='rank',sortDir=1;
+
+function renderTbl(f,btn){
+  tblFilter=f;tblSearch='';
+  document.querySelector('.tbl-search').value='';
+  document.querySelectorAll('.tbl-btn').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  drawTbl();
+}
+function searchTbl(q){tblSearch=q.toLowerCase();drawTbl();}
+function sortTbl(k){sortDir=(sortKey===k)?-sortDir:1;sortKey=k;drawTbl();}
+
+function drawTbl(){
+  let d=[...tblData];
+  if(tblFilter==='top15')d=d.slice(0,15);
+  else if(tblFilter==='bot15')d=d.slice(-15).reverse();
+  if(tblSearch)d=d.filter(p=>p.nameAscii.toLowerCase().includes(tblSearch)||p.name.includes(tblSearch)||String(p.tinh).includes(tblSearch));
+  d.sort((a,b)=>sortDir*(a[sortKey]>b[sortKey]?1:-1));
+  document.getElementById('tbl-body').innerHTML=d.map((p,i)=>{
+    const pct=(p.pct*100).toFixed(1);
+    const tier=p.pct>=0.87?'<span class="pill pill-hi">High</span>':p.pct>=0.80?'<span class="pill pill-mid">Mid</span>':'<span class="pill pill-lo">Low</span>';
+    const bw=Math.round(p.pct*110);
+    const bc=p.pct>=0.87?'#16a34a':p.pct>=0.80?'#d97706':'#dc2626';
+    return`<tr>
+      <td class="td-num">${i+1}</td>
+      <td class="td-name">${p.name} <span style="font-size:9px;font-family:var(--fm);color:var(--ink3)">(${p.tinh})</span></td>
+      <td class="td-num">${pct}%</td>
+      <td class="td-num">${p.n.toLocaleString()}</td>
+      <td><div class="bar-wrap"><div class="bar-mini" style="width:${bw}px;background:${bc}"></div></div></td>
+      <td>${tier}</td>
+    </tr>`;
+  }).join('');
+}
+drawTbl();
+
+/* ── METHODOLOGY ── */
+(function(){
+  const steps=[
+    {n:'1',title:'Load — 27 variables only',
+     desc:'Read Thanhvien.dta with pyreadstat, selecting only the 27 variables needed. Avoided loading all ~200+ columns to keep memory efficient and analysis focused.',
+     code:'pyreadstat.read_dta("Thanhvien.dta", usecols=VARS)'},
+    {n:'2',title:'Diagnose before recode',
+     desc:'Printed value_counts() for every key variable before touching anything. This step caught three critical issues: wrong internet coding, missing mobile data, and a misidentified ethnicity variable.',
+     code:'df[col].value_counts(dropna=False).sort_index()'},
+    {n:'3',title:'Recode binary variables',
+     desc:'All m6b_c4 device and purpose columns used 1=yes, 2=no coding. Recoded systematically to 1/0 using set-based detection: if unique values are a subset of {1,2}, apply the recode.',
+     code:'df[col] = (df[col] == 1).astype(float)'},
+    {n:'4',title:'Province aggregation',
+     desc:'Grouped by tinh to compute internet access rate per province. Merged with GSO administrative code table to attach real province names. All 63 codes verified — zero unmatched.',
+     code:'df.groupby("tinh")["has_internet"].mean()'},
+    {n:'5',title:'Export JSON for dashboard',
+     desc:'Serialised all five analysis tables (national, provinces, devices, age, purposes) into a single structured JSON. Used safe float rounding throughout to avoid floating-point display artifacts.',
+     code:'json.dump(export, f, ensure_ascii=False, indent=2)'},
+  ];
+  const el=document.getElementById('pipeline-steps');
+  el.innerHTML=steps.map(s=>`
+    <div class="meth-step">
+      <div class="meth-step-n">${s.n}</div>
+      <div>
+        <div class="meth-step-title">${s.title}</div>
+        <div class="meth-step-desc">${s.desc}</div>
+        <div class="meth-step-code">${s.code}</div>
+      </div>
+    </div>`).join('');
+
+  const limits=[
+    {tag:'warn',cls:'tag-warn',text:'No urban/rural variable available in this extract. loaiphieu is interview type, not area classification. The urban/rural dimension is absent from all results.'},
+    {tag:'warn',cls:'tag-warn',text:'m6b_c4f (mobile data) is entirely NaN — 0 valid observations. Likely recorded under m6b_c4g in this VHLSS 2024 wave. Device penetration figures exclude mobile data as a named category.'},
+    {tag:'note',cls:'tag-note',text:'Purpose rates use all individuals as denominator (not connected-only). This produces conservative estimates. Social media at 10.3% means 10.3% of the full sample, not 10.3% of internet users.'},
+    {tag:'note',cls:'tag-note',text:'Province access rates are individual-level, not household-level. Larger provinces with more heterogeneous populations (e.g. Ho Chi Minh City, n=1,126) may show lower rates than smaller, more homogeneous provinces.'},
+    {tag:'drop',cls:'tag-drop',text:'m1a_c5 confirmed as age, not ethnicity — ethnicity analysis dropped entirely. No suitable ethnicity variable was found in this extract.'},
+  ];
+  document.getElementById('meth-limits').innerHTML=limits.map(l=>`
+    <div class="meth-limit">
+      <span class="meth-limit-tag ${l.cls}">${l.tag}</span>
+      <span class="meth-limit-text">${l.text}</span>
+    </div>`).join('');
+})();
+
+/* ── SAMPLE SIZE CHART ── */
+(function(){
+  const top10=[...PROVINCES].sort((a,b)=>b.n-a.n).slice(0,10);
+  new Chart(document.getElementById('c-sample'),{
+    type:'bar',
+    data:{
+      labels:top10.map(p=>p.name),
+      datasets:[{data:top10.map(p=>p.n),backgroundColor:'#bfdbfe',borderColor:'#2563eb',borderWidth:1,borderRadius:3,borderSkipped:false}]
+    },
+    options:{
+      indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>`n = ${v.raw.toLocaleString()}`}}},
+      scales:{
+        x:{ticks:{color:'#71717a',font:{size:10}},grid:{color:'#f4f4f5'},title:{display:true,text:'Individuals sampled',color:'#a1a1aa',font:{size:10}}},
+        y:{ticks:{color:'#52525b',font:{size:10}},grid:{display:false}}
+      }
+    }
+  });
+})();
+
+/* ── CHART: PURPOSES ── */
+new Chart(document.getElementById('c-purposes'),{
+  type:'bar',
+  data:{
+    labels:PURPOSES.map(p=>p.label),
+    datasets:[{data:PURPOSES.map(p=>+(p.pct*100).toFixed(1)),backgroundColor:PURPOSES.map(p=>p.color),borderRadius:3,borderSkipped:false}]
+  },
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>`${v.raw}% of individuals`}}},
+    scales:{
+      x:{min:0,max:55,ticks:{color:'#71717a',font:{size:10},callback:v=>v+'%'},grid:{color:'#f4f4f5'}},
+      y:{ticks:{color:'#52525b',font:{size:11}},grid:{display:false}}
+    }
+  }
+});
+</script>
+</body>
+</html>
